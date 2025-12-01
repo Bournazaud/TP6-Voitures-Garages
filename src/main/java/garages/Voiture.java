@@ -30,7 +30,9 @@ public class Voiture {
 	 */
 	public void entreAuGarage(Garage g) throws IllegalStateException {
 		// Et si la voiture est déjà dans un garage ?
-
+		if (estDansUnGarage()) {
+			throw new IllegalStateException("La voiture n'est pas dans un garage");
+		}
 		Stationnement s = new Stationnement(this, g);
 		myStationnements.add(s);
 	}
@@ -42,10 +44,14 @@ public class Voiture {
 	 * @throws IllegalStateException si la voiture n'est pas dans un garage
 	 */
 	public void sortDuGarage() throws IllegalStateException {
-		throw new UnsupportedOperationException("Pas encore implémenté");
 		// TODO: Implémenter cette méthode
+		if (!estDansUnGarage()) {
+			throw new IllegalStateException("La voiture n'est pas dans un garage");
+		}
 		// Trouver le dernier stationnement de la voiture
+		Stationnement dernierStationnement = myStationnements.getLast();
 		// Terminer ce stationnement
+		dernierStationnement.terminer();
 	}
 
 	/**
@@ -55,7 +61,11 @@ public class Voiture {
 	 */
 	public Set<Garage> garagesVisites() {
 		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		Set<Garage> garages = new HashSet<>();
+		for (Stationnement s : myStationnements) {
+			garages.add(s.getGarageVisite());
+		}
+		return garages;
 	}
 
 	/**
@@ -65,7 +75,11 @@ public class Voiture {
 	 */
 	public boolean estDansUnGarage() {
 		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (myStationnements.isEmpty()){
+			return false;
+		}
+		Stationnement dernierStationnement = myStationnements.getLast();
+		return dernierStationnement.estEnCours();
 		// Vrai si il y a des stationnements et le dernier stationnement est en cours
 	}
 
@@ -89,9 +103,35 @@ public class Voiture {
 
 	public void imprimeStationnements(PrintStream out) {
 		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
+			// 1. Regrouper les stationnements par garage
+			Map<Garage, List<Stationnement>> stationnementsParGarage = new LinkedHashMap<>();
+
+			for (Stationnement s : myStationnements) {
+				Garage g = s.getGarageVisite(); // Le garage de ce stationnement
+
+				// Si le garage n'est pas encore dans la Map, on crée une nouvelle liste
+				// puis on ajoute le stationnement à cette liste.
+				stationnementsParGarage
+					.computeIfAbsent(g, k -> new LinkedList<>())
+					.add(s);
+			}
+
+			// 2. Imprimer le résultat
+			for (Map.Entry<Garage, List<Stationnement>> entry : stationnementsParGarage.entrySet()) {
+				Garage garage = entry.getKey();
+				List<Stationnement> listeStationnements = entry.getValue();
+
+				// Imprimer le nom du garage
+				out.println(garage.toString() + ":");
+
+				// Imprimer la liste des stationnements de ce garage avec l'indentation
+				for (Stationnement s : listeStationnements) {
+					out.println("\t" + s.toString()); // \t pour la tabulation (indentation)
+				}
+			}
+		}
 		// Utiliser les méthodes toString() de Garage et Stationnement
 
 	}
 
-}
+
